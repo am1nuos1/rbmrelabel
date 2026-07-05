@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DROID Robometer Relabel</title>
+    <link rel="stylesheet" href="/static/styles.css?v=auto-fail-toggle-1" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>DROID Robometer Relabel</h1>
+          <p id="statsLine">Loading trajectories...</p>
+        </div>
+        <div class="top-actions">
+          <button id="refreshBtn" type="button">Refresh</button>
+          <button id="exportBtn" type="button" class="primary">Export</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="left-pane">
+          <section class="filters">
+            <input id="searchInput" type="search" placeholder="Search task, path, camera" />
+            <div class="filter-grid">
+              <select id="qualityFilter">
+                <option value="">All qualities</option>
+                <option value="successful">successful</option>
+                <option value="suboptimal">suboptimal</option>
+                <option value="failure">failure</option>
+              </select>
+              <select id="statusFilter">
+                <option value="">All rows</option>
+                <option value="needs_review">Needs review</option>
+                <option value="reviewed">Reviewed</option>
+                <option value="missing_video">Missing video</option>
+                <option value="h5_error">H5 error</option>
+                <option value="invalid">Invalid</option>
+                <option value="dropped">Dropped</option>
+                <option value="insufficient_info">Not enough info</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="batch-box">
+            <label class="checkbox-row mode-toggle">
+              <input id="sameTrajectoryModeInput" type="checkbox" />
+              Same trajectory mode
+            </label>
+            <div class="batch-row">
+              <button id="selectVisibleBtn" type="button">Select visible</button>
+              <button id="clearSelectionBtn" type="button">Clear</button>
+            </div>
+            <div class="batch-row">
+              <button id="selectPhysicalBtn" type="button">Select same trajectory</button>
+            </div>
+            <textarea id="batchTaskInput" rows="2" placeholder="Batch task text"></textarea>
+            <div class="batch-row">
+              <input id="batchSourceInput" type="text" placeholder="data_source" />
+              <button id="applyBatchBtn" type="button">Apply</button>
+            </div>
+            <p id="selectionLine">0 selected</p>
+          </section>
+
+          <section id="trajectoryList" class="trajectory-list"></section>
+        </aside>
+
+        <section class="center-pane">
+          <div class="detail-header">
+            <div>
+              <h2 id="detailTitle">Select a trajectory</h2>
+              <p id="detailSubtitle"></p>
+            </div>
+            <div id="detailBadges" class="badges"></div>
+          </div>
+          <div id="videoGrid" class="video-grid empty-state">
+            Select a row to preview its cameras.
+          </div>
+          <section id="exportPanel" class="export-panel hidden"></section>
+        </section>
+
+        <aside class="right-pane">
+          <form id="labelForm">
+            <label>
+              <span class="field-label">Task <span class="required-marker">*</span></span>
+              <div class="task-shortcuts">
+                <div id="taskShortcutBar" class="shortcut-bar"></div>
+                <button id="addTaskShortcutBtn" type="button">Add current</button>
+              </div>
+              <textarea id="taskInput" rows="5" required></textarea>
+            </label>
+
+            <section class="task-summary-section">
+              <div class="section-title-row">
+                <span>Tasks on this video</span>
+              </div>
+              <div id="registryTaskList" class="registry-task-list"></div>
+            </section>
+
+            <label>
+              <span class="field-label">Quality <span class="required-marker">*</span></span>
+              <div class="segmented" id="qualityButtons">
+                <button type="button" data-quality="successful">successful</button>
+                <button type="button" data-quality="suboptimal">suboptimal</button>
+                <button type="button" data-quality="failure">failure</button>
+              </div>
+            </label>
+
+            <label>
+              <span class="field-label">Partial success <span class="required-marker">*</span></span>
+              <div class="range-row">
+                <input id="partialSlider" type="range" min="0" max="1" step="0.05" />
+                <input id="partialInput" type="number" min="0" max="1" step="0.05" />
+              </div>
+            </label>
+
+            <div class="field-grid">
+              <label>
+                Camera
+                <input id="cameraInput" type="text" readonly />
+              </label>
+              <label>
+                <span class="field-label">Data source <span class="required-marker">*</span></span>
+                <input id="dataSourceInput" type="text" />
+              </label>
+            </div>
+
+            <section class="flag-section">
+              <label class="checkbox-row flag-row">
+                <input id="isRobotInput" type="checkbox" />
+                is_robot <span class="required-marker">*</span>
+              </label>
+
+              <label class="checkbox-row flag-row insufficient-row">
+                <input id="insufficientInfoInput" type="checkbox" />
+                Required information check
+              </label>
+
+              <label class="checkbox-row flag-row drop-row">
+                <input id="dropInput" type="checkbox" />
+                Drop from export
+              </label>
+
+              <label class="checkbox-row flag-row auto-group-row">
+                <input id="autoPreferenceGroupInput" type="checkbox" />
+                Auto group by task
+              </label>
+
+              <label class="checkbox-row flag-row auto-fail-row">
+                <input id="autoFailOtherTasksInput" type="checkbox" />
+                Auto-fail other shortcut tasks on success
+              </label>
+            </section>
+
+            <div class="field-grid">
+              <label>
+                Preference group
+                <input id="preferenceGroupInput" type="text" />
+              </label>
+              <label>
+                Rank
+                <input id="preferenceRankInput" type="number" min="1" step="1" />
+              </label>
+            </div>
+
+            <label>
+              <span class="field-label">Frames <span class="required-marker">*</span></span>
+              <input id="framesInput" type="text" readonly />
+            </label>
+
+            <label>
+              Notes
+              <textarea id="notesInput" rows="4"></textarea>
+            </label>
+
+            <section class="variant-section hidden" aria-hidden="true">
+              <div class="section-title-row">
+                <span>Task variants</span>
+                <div>
+                  <button id="addNegativeVariantBtn" type="button">Add negative</button>
+                  <button id="addPositiveVariantBtn" type="button">Add positive</button>
+                </div>
+              </div>
+              <div id="variantList" class="variant-list"></div>
+            </section>
+
+            <section id="validationBox" class="validation-box"></section>
+
+            <div class="form-actions">
+              <button id="prevBtn" type="button">Previous</button>
+              <button id="saveBtn" type="submit" class="primary">Save</button>
+              <button id="nextBtn" type="button">Next</button>
+            </div>
+          </form>
+        </aside>
+      </main>
+    </div>
+    <script src="/static/app.js?v=partial-quality-1"></script>
+  </body>
+</html>

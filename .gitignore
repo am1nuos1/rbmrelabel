@@ -1,0 +1,19 @@
+# Local datasets and generated labeling outputs.
+data/
+data_backup/
+annotations/
+upload_this/
+
+# Local server logs.
+*.log
+
+# Python caches and test output.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+
+# Environment folders.
+.venv/
+venv/
